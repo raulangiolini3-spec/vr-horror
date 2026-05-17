@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VR HORROR MALL</title>
+
+<script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+<style>
+body { margin:0; overflow:hidden; background:black; font-family:Arial; }
+
+#hud{
+position:fixed; top:20px; width:100%;
+text-align:center; color:red; font-size:28px;
+z-index:9999;
+}
+
+#blood{
+position:fixed; inset:0;
+background:radial-gradient(circle, transparent 40%, rgba(255,0,0,0.4));
+opacity:0; transition:0.2s; pointer-events:none;
+z-index:9998;
+}
+
+#jumpscare{
+position:fixed; inset:0;
+background:black;
+opacity:0;
+z-index:9999;
+pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">SCAPPA</div>
+<div id="blood"></div>
+<div id="jumpscare"></div>
+
+<a-scene
+webxr="optionalFeatures: local-floor"
+renderer="antialias:false; colorManagement:false; powerPreference:high-performance"
+fog="type: exponential; color:#000; density:0.05"
+background="color:black">
+
+<!-- LUCI -->
+<a-light type="ambient" intensity="0.2"></a-light>
+<a-light type="point" color="red" intensity="2" position="0 3 -5"></a-light>
+
+<!-- MALL -->
+<a-plane rotation="-90 0 0" width="100" height="100" color="#111"></a-plane>
+
+<a-box position="0 2 -20" width="6" height="4" depth="40" color="#222"></a-box>
+
+<a-box position="-3 2 -20" width="0.2" height="4" depth="40" color="#333"></a-box>
+<a-box position="3 2 -20" width="0.2" height="4" depth="40" color="#333"></a-box>
+
+<!-- MOSTRO -->
+<a-entity id="monster" position="0 1 -20">
+
+<a-sphere radius="1" color="#300"></a-sphere>
+
+<a-sphere position="-0.3 0.2 0.8" radius="0.1" color="red"></a-sphere>
+<a-sphere position="0.3 0.2 0.8" radius="0.1" color="red"></a-sphere>
+
+</a-entity>
+
+<!-- PLAYER -->
+<a-entity id="player" position="0 1.6 0">
+
+<a-camera look-controls wasd-controls></a-camera>
+
+</a-entity>
+
+</a-scene>
+
+<script>
+
+const monster = document.querySelector("#monster");
+const player = document.querySelector("#player");
+const hud = document.querySelector("#hud");
+const blood = document.querySelector("#blood");
+const jumpscare = document.querySelector("#jumpscare");
+
+let speed = 0.02;
+let gameOver = false;
+
+function loop(){
+
+if(gameOver) return;
+
+let mp = monster.object3D.position;
+let pp = player.object3D.position;
+
+let dx = pp.x - mp.x;
+let dz = pp.z - mp.z;
+
+let dist = Math.sqrt(dx*dx + dz*dz);
+
+// AI FOLLOW
+let angle = Math.atan2(dx,dz);
+
+mp.x += Math.sin(angle) * speed;
+mp.z += Math.cos(angle) * speed;
+
+// HOVER
+mp.y = 1 + Math.sin(Date.now()*0.005)*0.1;
+
+// DIFFICOLTÀ
+if(dist < 10){
+speed = 0.04;
+hud.innerHTML = "LO SENTO...";
+blood.style.opacity = 0.4;
+}else{
+speed = 0.02;
+hud.innerHTML = "SCAPPA";
+blood.style.opacity = 0;
+}
+
+// JUMPSCARE
+if(dist < 1.5){
+gameOver = true;
+hud.innerHTML = "TI HA PRESO";
+jumpscare.style.opacity = 1;
+document.body.style.animation = "shake 0.05s infinite";
+}
+
+requestAnimationFrame(loop);
+
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
